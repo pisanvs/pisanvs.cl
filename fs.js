@@ -43,16 +43,11 @@ const FS = {
 
   '/home/pisanvs/projects/stick': {
     type: 'dir',
-    children: ['README.md', 'run'],
+    children: ['README.md'],
   },
   '/home/pisanvs/projects/stick/README.md': {
     type: 'file',
     content: CONTENT.projects.stick,
-  },
-  '/home/pisanvs/projects/stick/run': {
-    type: 'exec',
-    describe: 'open stick learning',
-    run: (term) => { window.open('https://sticklearning.ai', '_blank', 'noopener'); term.print('opening sticklearning.ai…', 'faint'); },
   },
 
   '/home/pisanvs/projects/numotics': {
@@ -158,7 +153,7 @@ const FS = {
   '/home/pisanvs/projects/misc/ley-chile/run': {
     type: 'exec',
     describe: 'open ley-chile',
-    run: (term) => { window.open('https://pisanvs.github.io/ley-chile', '_blank', 'noopener'); term.print('opening pisanvs.github.io/ley-chile…', 'faint'); },
+    run: (term) => { window.open('https://leyes.pisanvs.cl', '_blank', 'noopener'); term.print('opening leyes.pisanvs.cl…', 'faint'); },
   },
 
   '/home/pisanvs/projects/misc/school-violence': {
