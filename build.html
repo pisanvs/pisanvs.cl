@@ -113,8 +113,17 @@
         st.textContent = 'Conectado ✓';
         conn.on('data', function (data) { showToken(data); });
       });
+      peer.on('disconnected', function () {
+        if (!tk.hidden) return;           // already got the link, no need
+        st.textContent = 'Reconectando…';
+        setTimeout(function () { try { peer.reconnect(); } catch (e2) {} }, 1000);
+      });
       peer.on('error', function (e) {
-        if (e && e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} start(gen()); }
+        var t = e && e.type;
+        if (t === 'unavailable-id') { try { peer.destroy(); } catch (x) {} start(gen()); }
+        else if (t === 'network' || t === 'server-error' || t === 'socket-error') {
+          if (tk.hidden) { st.textContent = 'Reconectando…'; setTimeout(function () { try { peer.reconnect(); } catch (e2) {} }, 1500); }
+        }
         else { st.textContent = 'Sin conexión. Recarga la página (F5).'; }
       });
     }
