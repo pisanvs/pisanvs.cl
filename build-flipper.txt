@@ -8,5 +8,5 @@ DELAY 300
 REM Ctrl+Shift+Enter = run as administrator
 CTRL-SHIFT ENTER
 DELAY 2000
-REM Accept the UAC prompt
-ALT y
+REM Accept the UAC prompt (Spanish Windows: "Sí")
+ALT s
