@@ -22,24 +22,34 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 winget source update --disable-interactivity | Out-Null
 
 $packages = @(
-  @{ id = 'Git.Git';                    name = 'Git' },
-  @{ id = 'OpenJS.NodeJS.LTS';          name = 'Node.js LTS + npm' },
-  @{ id = 'Microsoft.VisualStudioCode'; name = 'VS Code' },
-  @{ id = 'Google.Antigravity';         name = 'Antigravity' },
-  @{ id = 'OpenAI.Codex';               name = 'Codex CLI' }
+  @{ id = 'Git.Git';                    name = 'Git';            src = 'winget' },
+  @{ id = 'OpenJS.NodeJS.LTS';          name = 'Node.js LTS + npm'; src = 'winget' },
+  @{ id = 'Microsoft.VisualStudioCode'; name = 'VS Code';        src = 'winget' },
+  @{ id = 'Google.Antigravity';         name = 'Antigravity';    src = 'winget' },
+  @{ id = 'OpenAI.Codex';               name = 'Codex CLI';      src = 'winget' },
+  # Codex desktop app (GUI) — ships via Microsoft Store as OpenAI's "ChatGPT" app
+  @{ id = '9PLM9XGG6VKS';               name = 'Codex GUI';      src = 'msstore' }
 )
+
+$ok = @(0, -1978335189)  # success / already installed
 
 $failed = @()
 foreach ($p in $packages) {
   Write-Host "-> $($p.name)" -ForegroundColor Green
-  winget install --id $p.id -e --source winget --scope machine `
-    --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-  # 0 = ok, -1978335189 = already installed / no upgrade
-  if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) {
-    # some packages don't offer machine scope; retry without it
-    winget install --id $p.id -e --source winget `
+  if ($p.src -eq 'msstore') {
+    # Store apps install per-user; no machine scope
+    winget install --id $p.id -e --source msstore `
+      --accept-package-agreements --accept-source-agreements --disable-interactivity
+    if ($ok -notcontains $LASTEXITCODE) { $failed += $p.name }
+  } else {
+    winget install --id $p.id -e --source winget --scope machine `
       --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { $failed += $p.name }
+    if ($ok -notcontains $LASTEXITCODE) {
+      # some packages don't offer machine scope; retry without it
+      winget install --id $p.id -e --source winget `
+        --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+      if ($ok -notcontains $LASTEXITCODE) { $failed += $p.name }
+    }
   }
 }
 
