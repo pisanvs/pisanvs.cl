@@ -56,6 +56,13 @@
     document.getElementById('app').style.display = 'block';
 
     var NS = 'pvsbuild-';
+    var ICE = [
+      { urls: 'stun:stun.relay.metered.ca:80' },
+      { urls: 'turn:standard.relay.metered.ca:80', username: '6dff1a7e1143ad8a5650ae85', credential: 'ysqf1472YhDnw2eN' },
+      { urls: 'turn:standard.relay.metered.ca:80?transport=tcp', username: '6dff1a7e1143ad8a5650ae85', credential: 'ysqf1472YhDnw2eN' },
+      { urls: 'turn:standard.relay.metered.ca:443', username: '6dff1a7e1143ad8a5650ae85', credential: 'ysqf1472YhDnw2eN' },
+      { urls: 'turns:standard.relay.metered.ca:443?transport=tcp', username: '6dff1a7e1143ad8a5650ae85', credential: 'ysqf1472YhDnw2eN' }
+    ];
     var pool = document.getElementById('pool');
     var countsEl = document.getElementById('counts');
     var codeIn = document.getElementById('code');
@@ -106,7 +113,7 @@
     codeIn.addEventListener('input', function () { codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6); });
     codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendBtn.click(); });
 
-    var peer = new Peer({ debug: 1 });
+    var peer = new Peer({ debug: 1, config: { iceServers: ICE } });
     var ready = false;
     peer.on('open', function (id) { ready = true; peerState.textContent = 'listo ✓'; peerState.className = 'sub ok'; });
     peer.on('disconnected', function () { peerState.textContent = 'reconectando…'; try { peer.reconnect(); } catch (e) {} });
