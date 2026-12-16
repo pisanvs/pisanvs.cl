@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Codex · pisanvs</title>
+  <style>
+    body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 560px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; text-align: center; }
+    .lbl { color: #666; margin: 0; }
+    #n { font-size: 3rem; font-weight: bold; margin: .3rem 0 1rem; }
+    .box { background: #111; color: #fff; border-radius: 12px; padding: 1.6rem 1.2rem; }
+    .url { background: #065f46; border-radius: 8px; padding: .8rem; word-break: break-all; margin: 1rem 0; font-size: .9rem; }
+    button { font: inherit; padding: .7rem 1.4rem; cursor: pointer; border: none; background: #10b981; color: #fff; border-radius: 6px; font-size: 1.1rem; margin: .2rem; }
+    button.sec { background: #374151; }
+    button:active { transform: scale(.97); }
+    a { color: inherit; text-decoration: none; }
+    .hint { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p class="lbl">Tus créditos de Codex</p>
+    <div id="n">#—</div>
+    <div id="action"></div>
+  </div>
+
+  <script>
+  (function () {
+    var LINKS = [
+      'https://chatgpt.com/codex/p/EXW9R6XAUC2ASEZE',
+      'https://chatgpt.com/codex/p/CBVTBJAU9XPS9NTS',
+      'https://chatgpt.com/codex/p/YAY2XDV7UAWYPJBK',
+      'https://chatgpt.com/codex/p/6ULDLJM8HL7QM4YD',
+      'https://chatgpt.com/codex/p/8F2697F7AXEQUJH3',
+      'https://chatgpt.com/codex/p/H75C67KAQSBQ8NSP',
+      'https://chatgpt.com/codex/p/D8V3EFY3BUHJTJK6',
+      'https://chatgpt.com/codex/p/GX732JSB6N57MBZZ',
+      'https://chatgpt.com/codex/p/6GMM6DP4PZ65XARA',
+      'https://chatgpt.com/codex/p/FJ8CS9RV4L5N97L9'
+    ];
+
+    var nEl = document.getElementById('n');
+    var action = document.getElementById('action');
+
+    function render() {
+      var h = (location.hash || '').replace(/^#/, '').trim();
+      var i = parseInt(h, 10);
+      action.textContent = '';
+      if (h !== '' && String(i) === h && i >= 1 && i <= LINKS.length) {
+        var url = LINKS[i - 1];
+        nEl.textContent = '#' + i;
+        var box = document.createElement('div');
+        box.className = 'url'; box.textContent = url;
+        action.appendChild(box);
+        var a = document.createElement('a');
+        a.href = url; a.rel = 'noopener noreferrer';
+        var open = document.createElement('button');
+        open.textContent = 'Abrir y canjear →';
+        a.appendChild(open); action.appendChild(a);
+        var copy = document.createElement('button');
+        copy.className = 'sec'; copy.textContent = 'Copiar link';
+        copy.onclick = function () { navigator.clipboard.writeText(url); copy.textContent = '✓ Copiado'; };
+        action.appendChild(copy);
+      } else {
+        nEl.textContent = '?';
+        var p = document.createElement('p');
+        p.className = 'hint';
+        p.textContent = 'Pon tu número al final, p. ej.  pisanvs.cl/cod#1';
+        action.appendChild(p);
+      }
+    }
+    window.addEventListener('hashchange', render);
+    render();
+  })();
+  </script>
+</body>
+</html>
