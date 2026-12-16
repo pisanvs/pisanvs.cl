@@ -73,6 +73,7 @@
     var codeEl = document.getElementById('code');
     var st = document.getElementById('pstatus');
     var tk = document.getElementById('token');
+    var currentPeer = null, epoch;
 
     function gen() { return String(Math.floor(100000 + Math.random() * 900000)); }
 
@@ -105,6 +106,7 @@
       codeEl.textContent = code;
       try { sessionStorage.setItem('pvscode', code); } catch (e) {}
       var peer = new Peer(NS + code, { debug: 1, config: { iceServers: ICE } });
+      currentPeer = peer;
       peer.on('open', function () {
         if (!tk.hidden) return;           // already got a token, keep it
         st.textContent = 'Esperando al profe…';
@@ -135,6 +137,27 @@
       var saved; try { saved = sessionStorage.getItem('pvscode'); } catch (e) {}
       start(saved && /^\d{6}$/.test(saved) ? saved : gen());
     }
+
+    // Kill switch: profe bumps /build-reset.txt -> every open page resets.
+    function pollReset() {
+      fetch('/build-reset.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : null; })
+        .then(function (t) {
+          if (t == null) return; t = t.trim();
+          if (epoch === undefined) { epoch = t; return; }   // first read = baseline
+          if (t !== epoch) {
+            epoch = t;
+            try { if (currentPeer) currentPeer.destroy(); } catch (e) {}
+            try { sessionStorage.removeItem('pvscode'); } catch (e) {}
+            st.textContent = 'El profe reinició la sesión. Recargando…';
+            st.style.color = '#fbbf24';
+            setTimeout(function () { location.reload(); }, 400 + Math.random() * 3000); // stagger
+          }
+        })
+        .catch(function () {});
+    }
+    setInterval(pollReset, 12000);
+    pollReset();
   })();
   </script>
 </body>
