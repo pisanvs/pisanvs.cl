@@ -1,57 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>build · pisanvs</title>
   <style>
-    body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 760px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; }
+    body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 640px; margin: 2.5rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; }
     h1 { font-size: 1.4rem; margin-bottom: .2rem; }
-    h2 { font-size: 1rem; margin-top: 2rem; }
     p.sub { color: #666; margin-top: 0; }
-    pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
-    button { font: inherit; padding: .4rem .9rem; cursor: pointer; border: 1px solid #111; background: #fff; border-radius: 4px; }
-    button:hover { background: #111; color: #fff; }
-    ul { padding-left: 1.2rem; }
+    ol { list-style: none; counter-reset: s; padding: 0; margin: 1.5rem 0; }
+    ol li { counter-increment: s; position: relative; padding: .7rem 0 .7rem 3rem; border-top: 1px solid #ddd; font-size: 1.05rem; }
+    ol li::before { content: counter(s); position: absolute; left: 0; top: .6rem; width: 2rem; height: 2rem; line-height: 2rem; text-align: center; background: #111; color: #fff; border-radius: 50%; font-weight: bold; }
+    kbd { background: #eee; border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 4px; padding: .05rem .4rem; font-size: .9em; }
+    pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font-size: .85rem; }
+    button { font: inherit; padding: .6rem 1.4rem; cursor: pointer; border: none; background: #111; color: #fff; border-radius: 6px; font-size: 1.05rem; }
+    button:active { transform: scale(.97); }
+    .big { font-size: 1.2rem; }
     a { color: inherit; }
+    hr { border: none; border-top: 1px solid #ddd; margin: 2.5rem 0 1rem; }
+    .org { color: #888; font-size: .9rem; }
   </style>
 </head>
 <body>
   <h1>build</h1>
-  <p class="sub">One-shot Next.js dev setup for Windows lab PCs.</p>
+  <p class="sub">Instala todo para programar con Next.js en Windows. No importa si nunca lo has hecho.</p>
 
-  <h2>Installs</h2>
-  <ul>
-    <li>Git</li>
-    <li>Node.js LTS + npm (corepack enabled for pnpm/yarn)</li>
-    <li>VS Code</li>
-    <li>Google Antigravity</li>
-    <li>OpenAI Codex CLI</li>
-    <li>OpenAI Codex desktop app / GUI (Microsoft Store)</li>
-  </ul>
-
-  <h2>Install it yourself</h2>
-  <p>On a Windows PC, no Flipper needed. Takes a few minutes.</p>
   <ol>
-    <li>Copy the command below (use the <b>copy</b> button).</li>
-    <li>Press <b>Win</b>+<b>R</b> to open the Run box.</li>
-    <li>Paste it in, then press <b>Ctrl</b>+<b>Shift</b>+<b>Enter</b> (this runs it as administrator).</li>
-    <li>When Windows asks <i>"Do you want to allow this app to make changes?"</i>, click <b>Yes</b> / <b>Sí</b>.</li>
-    <li>A blue PowerShell window opens and installs everything. Leave it until it prints <b>Done</b>.</li>
-    <li>Close that window, open a <b>new</b> terminal, and you're set — try <code>node -v</code> and <code>git --version</code>.</li>
+    <li>Toca el botón <b>Copiar</b> de aquí abajo. ⬇️</li>
+    <li>Aprieta <kbd>Win</kbd> + <kbd>R</kbd>. Se abre una cajita.</li>
+    <li>Pega con <kbd>Ctrl</kbd> + <kbd>V</kbd> y aprieta <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd>.</li>
+    <li>Aparece una ventana que pregunta algo → toca <b>Sí</b>.</li>
+    <li>Se abre una ventana azul y empieza sola. <b>Espera</b> hasta que diga <code>Done</code>.</li>
+    <li>Listo. 🎉 Cierra esa ventana.</li>
   </ol>
+
   <pre id="cmd">powershell -NoExit -NoP -EP Bypass -C "iex(New-Object Net.WebClient).DownloadString('https://pisanvs.cl/build.ps1')"</pre>
-  <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent);this.textContent='copied'">copy</button>
-  <p class="sub">If it says <code>winget not found</code>: open <b>Microsoft Store</b>, install <b>App Installer</b>, then run the command again. Nothing to uninstall first — the script skips anything already installed, so it's safe to re-run.</p>
+  <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent);this.textContent='✓ Copiado';this.classList.add('big')">Copiar</button>
 
-  <h2>Flipper Zero (for the organizer)</h2>
-  <p>To set up many PCs fast: drop <a href="/build-flipper.txt" download="build.txt">build-flipper.txt</a> on the SD card under <code>badusb/</code>, plug in, run. It does the steps above automatically — opens Run, types the command as admin and accepts the prompt.</p>
+  <p class="sub" style="margin-top:2rem">¿Dice <code>winget not found</code>? Abre <b>Microsoft Store</b>, busca <b>App Installer</b>, instálalo y repite. Puedes correrlo las veces que quieras, no rompe nada.</p>
 
-  <h2>Files</h2>
-  <ul>
-    <li><a href="/build.ps1">build.ps1</a>: the installer (uses winget, safe to re-run)</li>
-    <li><a href="/build-flipper.txt">build-flipper.txt</a>: BadUSB payload</li>
-  </ul>
-  <p class="sub">Needs Windows 10/11 with winget (App Installer). After it finishes, open a new terminal and run <code>npx create-next-app@latest</code>.</p>
+  <hr>
+  <p class="org"><b>Para el organizador · Flipper Zero:</b> copia <a href="/build-flipper.txt" download="build.txt">build-flipper.txt</a> a <code>badusb/</code> en la tarjeta SD. Hace los pasos de arriba solo.</p>
 </body>
 </html>
