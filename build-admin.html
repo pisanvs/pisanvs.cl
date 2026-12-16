@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>build · admin</title>
+  <style>
+    body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; }
+    h1 { font-size: 1.3rem; }
+    .sub { color: #666; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 110px; font: inherit; padding: .6rem; border: 1px solid #bbb; border-radius: 6px; }
+    input { font: inherit; padding: .6rem; border: 1px solid #bbb; border-radius: 6px; width: 10rem; letter-spacing: .3rem; }
+    button { font: inherit; padding: .6rem 1.2rem; cursor: pointer; border: none; background: #111; color: #fff; border-radius: 6px; }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .5; cursor: default; }
+    .row { display: flex; gap: .6rem; align-items: center; margin: 1rem 0; flex-wrap: wrap; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .9rem; }
+    th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+    td.v { word-break: break-all; }
+    .ok { color: #047857; } .err { color: #b91c1c; } .wait { color: #b45309; }
+    .counts { font-weight: bold; }
+    code { background: #eee; padding: .05rem .3rem; border-radius: 3px; }
+    #gate { text-align: center; margin-top: 4rem; color: #b91c1c; }
+    #app { display: none; }
+  </style>
+</head>
+<body>
+  <div id="gate">No autorizado.</div>
+
+  <div id="app">
+    <h1>build · admin</h1>
+    <p class="sub">Pega los links de canje de Codex (uno por línea). Pide el número de 6 dígitos al alumno, escríbelo y envía. Cada alumno recibe el siguiente link sin usar.</p>
+
+    <textarea id="pool" placeholder="https://chatgpt.com/redeem/XXXXXXXX&#10;https://chatgpt.com/redeem/YYYYYYYY&#10;https://chatgpt.com/redeem/ZZZZZZZZ&#10;..."></textarea>
+    <p class="sub"><span id="counts" class="counts">0 / 0 entregados</span> · tus tokens nunca se guardan en el servidor, solo viven en esta pestaña.</p>
+
+    <div class="row">
+      <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+      <button id="send">Conectar y enviar</button>
+      <span id="peerstate" class="sub">iniciando…</span>
+    </div>
+
+    <table>
+      <thead><tr><th>Código</th><th>Estado</th><th>Token</th><th>Hora</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script>
+  (function () {
+    var SECRET = '86aada13c3bc5b81';
+    if ((location.hash || '').replace(/^#/, '') !== SECRET) { return; }
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+
+    var NS = 'pvsbuild-';
+    var pool = document.getElementById('pool');
+    var countsEl = document.getElementById('counts');
+    var codeIn = document.getElementById('code');
+    var sendBtn = document.getElementById('send');
+    var peerState = document.getElementById('peerstate');
+    var logEl = document.getElementById('log');
+
+    var tokens = [];     // [{value, used, code}]
+    var rows = {};       // code -> <tr>
+    var lastCode = null;
+
+    function parsePool() {
+      var lines = pool.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      // keep used state for tokens still present
+      var usedByVal = {};
+      tokens.forEach(function (t) { if (t.used) usedByVal[t.value] = t.code; });
+      tokens = lines.map(function (v) {
+        return { value: v, used: v in usedByVal, code: usedByVal[v] || null };
+      });
+      renderCounts();
+    }
+    function renderCounts() {
+      var used = tokens.filter(function (t) { return t.used; }).length;
+      countsEl.textContent = used + ' / ' + tokens.length + ' entregados';
+    }
+    function nextToken() {
+      for (var i = 0; i < tokens.length; i++) if (!tokens[i].used) return tokens[i];
+      return null;
+    }
+    function rowFor(code) {
+      if (rows[code]) return rows[code];
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td class="st"></td><td class="v"></td><td class="t"></td>';
+      tr.children[0].textContent = code;
+      logEl.insertBefore(tr, logEl.firstChild);
+      rows[code] = tr;
+      return tr;
+    }
+    function mark(code, cls, state, tokenVal) {
+      var tr = rowFor(code);
+      tr.querySelector('.st').className = 'st ' + cls;
+      tr.querySelector('.st').textContent = state;
+      if (tokenVal != null) tr.querySelector('.v').textContent = tokenVal;
+      tr.querySelector('.t').textContent = new Date().toLocaleTimeString();
+    }
+
+    pool.addEventListener('input', parsePool);
+    codeIn.addEventListener('input', function () { codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6); });
+    codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendBtn.click(); });
+
+    var peer = new Peer({ debug: 1 });
+    var ready = false;
+    peer.on('open', function (id) { ready = true; peerState.textContent = 'listo ✓'; peerState.className = 'sub ok'; });
+    peer.on('disconnected', function () { peerState.textContent = 'reconectando…'; try { peer.reconnect(); } catch (e) {} });
+    peer.on('error', function (e) {
+      if (e && e.type === 'peer-unavailable' && lastCode) {
+        mark(lastCode, 'err', 'no está en línea (¿código correcto? ¿página abierta?)');
+      } else {
+        peerState.textContent = 'error: ' + (e && e.type || e); peerState.className = 'sub err';
+      }
+    });
+
+    sendBtn.addEventListener('click', function () {
+      var code = codeIn.value.trim();
+      if (!/^\d{6}$/.test(code)) { codeIn.focus(); return; }
+      if (!ready) { mark(code, 'err', 'conector no listo, espera un segundo'); return; }
+      parsePool();
+      var t = nextToken();
+      if (!t) { mark(code, 'err', 'no quedan tokens sin usar'); return; }
+
+      lastCode = code;
+      mark(code, 'wait', 'conectando…');
+      var conn = peer.connect(NS + code, { reliable: true });
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        mark(code, 'err', 'sin respuesta (¿código correcto? ¿página abierta?)');
+        try { conn.close(); } catch (e) {}
+      }, 9000);
+
+      conn.on('open', function () {
+        done = true; clearTimeout(timer);
+        var tok = nextToken();          // re-check in case pool changed
+        if (!tok) { mark(code, 'err', 'no quedan tokens sin usar'); return; }
+        conn.send({ t: 'token', value: tok.value });
+        tok.used = true; tok.code = code;
+        renderCounts();
+        mark(code, 'ok', '✓ enviado', tok.value);
+        codeIn.value = ''; codeIn.focus();
+        setTimeout(function () { try { conn.close(); } catch (e) {} }, 1500);
+      });
+      conn.on('error', function (e) {
+        clearTimeout(timer);
+        mark(code, 'err', 'error: ' + (e && e.type || e));
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@
   <style>
     body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 640px; margin: 2.5rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; }
     h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+    h2 { font-size: 1rem; margin-top: 2rem; }
     p.sub { color: #666; margin-top: 0; }
     ol { list-style: none; counter-reset: s; padding: 0; margin: 1.5rem 0; }
     ol li { counter-increment: s; position: relative; padding: .7rem 0 .7rem 3rem; border-top: 1px solid #ddd; font-size: 1.05rem; }
@@ -19,11 +20,27 @@
     a { color: inherit; }
     hr { border: none; border-top: 1px solid #ddd; margin: 2.5rem 0 1rem; }
     .org { color: #888; font-size: .9rem; }
+
+    /* token pairing card */
+    #pair { background: #111; color: #fff; border-radius: 12px; padding: 1.4rem 1.2rem; margin: 1.5rem 0; text-align: center; }
+    #pair .lbl { color: #9ca3af; font-size: .9rem; margin: 0; }
+    #code { font-size: 3rem; letter-spacing: .5rem; font-weight: bold; margin: .4rem 0; }
+    #pstatus { color: #fbbf24; font-size: .95rem; margin: .3rem 0 0; }
+    #token { margin-top: 1rem; }
+    .tokbox { background: #065f46; color: #fff; border-radius: 8px; padding: .9rem; font-size: 1.1rem; word-break: break-all; margin-bottom: .7rem; }
+    #token button { background: #10b981; }
   </style>
 </head>
 <body>
   <h1>build</h1>
   <p class="sub">Instala todo para programar con Next.js en Windows. No importa si nunca lo has hecho.</p>
+
+  <div id="pair">
+    <p class="lbl">Tus créditos de Codex · dile este número al profe</p>
+    <div id="code">······</div>
+    <p id="pstatus">Conectando…</p>
+    <div id="token" hidden></div>
+  </div>
 
   <ol>
     <li>Toca el botón <b>Copiar</b> de aquí abajo. ⬇️</li>
@@ -41,5 +58,68 @@
 
   <hr>
   <p class="org"><b>Para el organizador · Flipper Zero:</b> copia <a href="/build-flipper.txt" download="build.txt">build-flipper.txt</a> a <code>badusb/</code> en la tarjeta SD. Hace los pasos de arriba solo.</p>
+
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script>
+  (function () {
+    var NS = 'pvsbuild-';
+    var codeEl = document.getElementById('code');
+    var st = document.getElementById('pstatus');
+    var tk = document.getElementById('token');
+
+    function gen() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+    function showToken(data) {
+      var val = (data && typeof data === 'object' && 'value' in data) ? String(data.value) : String(data);
+      var isUrl = /^https?:\/\/\S+$/i.test(val.trim());
+      st.textContent = isUrl ? '¡Listo! Abre tu link para canjear tus créditos:' : '¡Listo! Este es tu código:';
+      st.style.color = '#10b981';
+      tk.hidden = false;
+      tk.textContent = '';
+      var box = document.createElement('div');
+      box.className = 'tokbox';
+      box.textContent = val;              // textContent: never render pushed text as HTML
+      tk.appendChild(box);
+      if (isUrl) {
+        var a = document.createElement('a');
+        a.href = val.trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var b = document.createElement('button'); b.textContent = 'Abrir y canjear →';
+        a.appendChild(b); tk.appendChild(a);
+      }
+      var copy = document.createElement('button');
+      copy.textContent = isUrl ? 'Copiar link' : 'Copiar código';
+      copy.style.marginLeft = isUrl ? '.5rem' : '0';
+      copy.style.background = '#374151';
+      copy.onclick = function () { navigator.clipboard.writeText(val); copy.textContent = '✓ Copiado'; };
+      tk.appendChild(copy);
+    }
+
+    function start(code) {
+      codeEl.textContent = code;
+      try { sessionStorage.setItem('pvscode', code); } catch (e) {}
+      var peer = new Peer(NS + code, { debug: 1 });
+      peer.on('open', function () {
+        if (!tk.hidden) return;           // already got a token, keep it
+        st.textContent = 'Esperando al profe…';
+      });
+      peer.on('connection', function (conn) {
+        st.textContent = 'Conectado ✓';
+        conn.on('data', function (data) { showToken(data); });
+      });
+      peer.on('error', function (e) {
+        if (e && e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) {} start(gen()); }
+        else { st.textContent = 'Sin conexión. Recarga la página (F5).'; }
+      });
+    }
+
+    if (typeof Peer === 'undefined') {
+      st.textContent = 'No se pudo cargar el conector. Revisa tu internet.';
+      codeEl.textContent = '—';
+    } else {
+      var saved; try { saved = sessionStorage.getItem('pvscode'); } catch (e) {}
+      start(saved && /^\d{6}$/.test(saved) ? saved : gen());
+    }
+  })();
+  </script>
 </body>
 </html>
