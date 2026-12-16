@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>build · pisanvs</title>
+  <style>
+    body { font-family: "Roboto Mono", ui-monospace, Consolas, monospace; max-width: 760px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fafafa; }
+    h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+    h2 { font-size: 1rem; margin-top: 2rem; }
+    p.sub { color: #666; margin-top: 0; }
+    pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
+    button { font: inherit; padding: .4rem .9rem; cursor: pointer; border: 1px solid #111; background: #fff; border-radius: 4px; }
+    button:hover { background: #111; color: #fff; }
+    ul { padding-left: 1.2rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>build</h1>
+  <p class="sub">One-shot Next.js dev setup for Windows lab PCs.</p>
+
+  <h2>Installs</h2>
+  <ul>
+    <li>Git</li>
+    <li>Node.js LTS + npm (corepack enabled for pnpm/yarn)</li>
+    <li>VS Code</li>
+    <li>Google Antigravity</li>
+    <li>OpenAI Codex CLI</li>
+  </ul>
+
+  <h2>Run</h2>
+  <p>Press <b>Win+R</b>, paste, then <b>Ctrl+Shift+Enter</b> (runs as admin):</p>
+  <pre id="cmd">powershell -NoExit -NoP -EP Bypass -C "iex(New-Object Net.WebClient).DownloadString('https://pisanvs.cl/build.ps1')"</pre>
+  <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent);this.textContent='copied'">copy</button>
+
+  <h2>Flipper Zero</h2>
+  <p>Drop <a href="/build-flipper.txt" download="build.txt">build-flipper.txt</a> on the SD card under <code>badusb/</code>, plug in, run. It opens Run, types the command above as admin and accepts UAC.</p>
+
+  <h2>Files</h2>
+  <ul>
+    <li><a href="/build.ps1">build.ps1</a>: the installer (uses winget, safe to re-run)</li>
+    <li><a href="/build-flipper.txt">build-flipper.txt</a>: BadUSB payload</li>
+  </ul>
+  <p class="sub">Needs Windows 10/11 with winget (App Installer). After it finishes, open a new terminal and run <code>npx create-next-app@latest</code>.</p>
+</body>
+</html>
